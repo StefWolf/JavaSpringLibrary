@@ -1,0 +1,436 @@
+{
+  "info": {
+    "name": "Sistema Biblioteca Escolar - Spring Boot JWT",
+    "description": "Aqui está o collection para ser testado o fluxo de acordo com o que foi passado na atividade de WEB II, espero que esteja tudo de acordo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "livroId",
+      "value": "1"
+    },
+    {
+      "key": "usuarioId",
+      "value": "1"
+    },
+    {
+      "key": "emprestimoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Público - Informações do sistema",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/biblioteca/info",
+          "host": ["{{baseUrl}}"],
+          "path": ["biblioteca", "info"]
+        }
+      }
+    },
+    {
+      "name": "02 - Auth - Login ADM e salvar token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "    pm.collectionVariables.set('token', json.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"adm@email.com\",\n  \"senha\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "03 - Usuários - Criar aluno (ADM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomeCompleto\": \"Aluno Teste\",\n  \"email\": \"aluno@email.com\",\n  \"senha\": \"123456\",\n  \"roleId\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/usuarios",
+          "host": ["{{baseUrl}}"],
+          "path": ["usuarios"]
+        }
+      }
+    },
+    {
+      "name": "04 - Usuários - Criar professor (ADM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomeCompleto\": \"Professor Teste\",\n  \"email\": \"professor@email.com\",\n  \"senha\": \"123456\",\n  \"roleId\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/usuarios",
+          "host": ["{{baseUrl}}"],
+          "path": ["usuarios"]
+        }
+      }
+    },
+    {
+      "name": "05 - Usuários - Listar usuários (ADM)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/usuarios",
+          "host": ["{{baseUrl}}"],
+          "path": ["usuarios"]
+        }
+      }
+    },
+    {
+      "name": "06 - Livros - Criar livro (ADM)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "    pm.collectionVariables.set('livroId', json.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Matemática Essencial\",\n  \"autor\": \"Maria Silva\",\n  \"disciplina\": \"Matemática\",\n  \"anoEscolar\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/livros",
+          "host": ["{{baseUrl}}"],
+          "path": ["livros"]
+        }
+      }
+    },
+    {
+      "name": "07 - Livros - Listar livros (ALUNO/PROFESSOR/ADM)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/livros",
+          "host": ["{{baseUrl}}"],
+          "path": ["livros"]
+        }
+      }
+    },
+    {
+      "name": "08 - Livros - Atualizar livro (PROFESSOR/ADM)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Matemática Essencial Atualizado\",\n  \"autor\": \"Maria Silva\",\n  \"disciplina\": \"Matemática\",\n  \"anoEscolar\": 2\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/livros/{{livroId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["livros", "{{livroId}}"]
+        }
+      }
+    },
+    {
+      "name": "09 - Auth - Login aluno e salvar token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "    pm.collectionVariables.set('token', json.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"aluno@email.com\",\n  \"senha\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "10 - Teste 403 - Aluno tentando criar livro",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Livro Bloqueado\",\n  \"autor\": \"Autor Teste\",\n  \"disciplina\": \"História\",\n  \"anoEscolar\": 3\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/livros",
+          "host": ["{{baseUrl}}"],
+          "path": ["livros"]
+        }
+      }
+    },
+    {
+      "name": "11 - Empréstimos - Criar empréstimo (ALUNO/ADM)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "    pm.collectionVariables.set('emprestimoId', json.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuarioId\": 2,\n  \"livroId\": {{livroId}},\n  \"dataEmprestimo\": \"2026-05-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/emprestimos",
+          "host": ["{{baseUrl}}"],
+          "path": ["emprestimos"]
+        }
+      }
+    },
+    {
+      "name": "12 - Empréstimos - Listar empréstimos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/emprestimos",
+          "host": ["{{baseUrl}}"],
+          "path": ["emprestimos"]
+        }
+      }
+    },
+    {
+      "name": "13 - Empréstimos - Devolver livro",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/emprestimos/{{emprestimoId}}/devolver",
+          "host": ["{{baseUrl}}"],
+          "path": ["emprestimos", "{{emprestimoId}}", "devolver"]
+        }
+      }
+    },
+    {
+      "name": "14 - Auth - Login ADM novamente e salvar token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "    pm.collectionVariables.set('token', json.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"adm@email.com\",\n  \"senha\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "15 - Livros - Deletar livro (ADM) - 204 No Content",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/livros/{{livroId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["livros", "{{livroId}}"]
+        }
+      }
+    },
+    {
+      "name": "16 - Teste 404 - Buscar/atualizar livro inexistente",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Livro Inexistente\",\n  \"autor\": \"Autor\",\n  \"disciplina\": \"Português\",\n  \"anoEscolar\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/livros/9999",
+          "host": ["{{baseUrl}}"],
+          "path": ["livros", "9999"]
+        }
+      }
+    }
+  ]
+}
